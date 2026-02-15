@@ -13,6 +13,10 @@ Evaluate an R package against the complete JOSS reviewer checklist and produce a
 
 Identify the R package root (look for `DESCRIPTION`). Then search for `paper.md` — check root, `paper/`, `joss/`, and `inst/paper/`. If no `paper.md` exists, note this as a critical gap.
 
+### 1b. Load User Config
+
+Read `.claude/pub-pipeline.local.md` if it exists (Read tool). Extract author metadata (ORCID, affiliation) and package context from YAML frontmatter. If the file is missing, inform the user and offer to create one from the template at `${CLAUDE_PLUGIN_ROOT}/docs/user-config-template.md`.
+
 ### 2. Check Software Requirements
 
 **License** (Read tool):
@@ -69,9 +73,9 @@ If `paper.md` exists, validate against JOSS format requirements.
 - `# Summary` — high-level for non-specialists
 - `# Statement of Need` or `# Statement of need` — research purpose, target audience
 - `# State of the Field` or `# State of the field` — comparison to existing packages
-- `# Software Design` or `# Software design` — architecture, trade-offs (NEW 2025 requirement)
-- `# Research Impact` or similar — evidence of impact (NEW 2025 requirement)
-- `# AI Usage Disclosure` or similar — generative AI transparency (NEW 2025 requirement)
+- `# Software Design` or `# Software design` — architecture, trade-offs (recently added requirement — verify against current JOSS guidelines)
+- `# Research Impact` or similar — evidence of impact (recently added requirement — verify against current JOSS guidelines)
+- `# AI Usage Disclosure` or similar — generative AI transparency (recently added requirement — verify against current JOSS guidelines)
 - `# References`
 
 **Bibliography** (Read/Grep tools):
@@ -79,10 +83,19 @@ If `paper.md` exists, validate against JOSS format requirements.
 - All `@citation_key` references in paper.md have matching BibTeX entries
 - No orphaned BibTeX entries (optional, informational)
 
+**Citation cross-reference** (Bash tool):
+```bash
+# Extract citation keys from paper.md and cross-reference against paper.bib
+grep -oP '@[\w]+' paper.md | sort -u > /tmp/paper_keys.txt
+grep -oP '^\s*@\w+\{(\w+)' paper.bib | grep -oP '\w+$' | sort -u > /tmp/bib_keys.txt
+comm -23 /tmp/paper_keys.txt /tmp/bib_keys.txt
+```
+All citation keys in paper.md must have matching BibTeX entries. Report any missing.
+
 **Word count** (Bash tool):
 ```bash
-# Count words excluding YAML frontmatter and references section
-sed -n '/^---$/,/^---$/d; /^# References/q; p' paper.md | wc -w
+# Count words between end of YAML frontmatter and References section
+awk '/^---$/{n++; next} n>=2 && !/^# References/{print}' paper.md | wc -w
 ```
 Target: 750-1750 words.
 

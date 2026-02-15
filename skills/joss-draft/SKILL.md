@@ -37,17 +37,18 @@ Before writing, thoroughly understand what the package does.
 
 ### 2. Get Author Metadata
 
-Use `deets` CLI to populate author fields:
+**Load user config** (Read tool):
+Read `.claude/pub-pipeline.local.md` if it exists. Extract `author` and `coauthors` fields from the YAML frontmatter to populate the paper's author list.
+
+If the config file is missing or incomplete, ask the user for:
+- Full name, ORCID, affiliation, email for each author
+- Any additional co-authors
+
+If the user has the `deets` CLI installed, it can also be used as an optional fallback:
 ```bash
 deets get identity.name
 deets get academic.orcid
-deets get academic.institution
-deets get contact.email
 ```
-
-If `deets` is not available or incomplete, ask the user for:
-- Full name, ORCID, affiliation for each author
-- Any additional co-authors
 
 ### 3. Identify Competing Packages
 
@@ -56,9 +57,18 @@ Search for competing/related R packages. Name specific packages and explain how 
 - What gap does this package fill?
 - Why build new rather than contribute to existing?
 
+**How to find competitors** (WebSearch/Read/Grep tools):
+- Search CRAN Task Views relevant to the package's domain (WebSearch tool)
+- Read the package's `DESCRIPTION` file for packages listed in Imports/Suggests
+- Search the package's README and vignettes for mentions of other packages (Grep tool)
+- Check the user config's `r.competitors` field for pre-identified competitors
+- Search the web for "[domain] R package" (WebSearch tool)
+
 This is critical — JOSS reviewers specifically check the "State of the Field" section for this.
 
 ### 4. Draft paper.md
+
+Populate the YAML frontmatter from the user config (`author`, `coauthors`, `affiliations`). Use the `r.domain` and `r.audience` fields to inform the Statement of Need. Use `r.competitors` to seed the State of the Field section. Use `ai_usage` fields for the AI Usage Disclosure section.
 
 Create `paper.md` following this template structure:
 
@@ -151,7 +161,7 @@ Use standard BibTeX format:
   author = {{R Core Team}},
   organization = {R Foundation for Statistical Computing},
   address = {Vienna, Austria},
-  year = {2024},
+  year = {YYYY},  % use the current year
   url = {https://www.R-project.org/},
 }
 

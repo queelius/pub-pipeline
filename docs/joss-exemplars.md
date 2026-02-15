@@ -2,10 +2,10 @@
 
 ## Summary Table
 
-| Package | Domain | DOI | Words | Sections | Score/Hess | Year |
+| Package | Domain | DOI | Words | Sections | Notes | Year |
 |---------|--------|-----|-------|----------|------------|------|
-| univariateML | MLE density estimation | 10.21105/joss.01863 | ~450 | Summary, References | closest to dfr.dist | 2019 |
-| survPen | Hazard modelling | 10.21105/joss.01434 | ~900 | Background, Summary, Ack, Refs | hazard-based like dfr.dist | 2019 |
+| univariateML | MLE density estimation | 10.21105/joss.01863 | ~450 | Summary, References | concise, under current minimum | 2019 |
+| survPen | Hazard modelling | 10.21105/joss.01434 | ~900 | Background, Summary, Ack, Refs | good domain-first structure | 2019 |
 | BayesMFSurv | Bayesian survival | 10.21105/joss.02164 | ~1200 | Summary, Motivation, Package, Availability, Refs | misclassified failures | 2020 |
 | aorsf | Random survival forest | 10.21105/joss.04705 | ~1200 | Summary, SoN, Related, Background, Methods, Benchmarks, Ack, Refs | modern structure | 2022 |
 | Overlapping | Distribution overlap | 10.21105/joss.01023 | ~700 | Summary, Examples, Refs | simple/focused | 2018 |
@@ -18,7 +18,7 @@
 
 ## Most Relevant Exemplar: univariateML
 
-**Why relevant**: Closest to dfr.dist — MLE for univariate distributions, R package, statistical focus.
+**Why relevant**: MLE for univariate distributions, R package, statistical focus.
 
 **GitHub**: https://github.com/JonasMoss/univariateML
 
@@ -61,7 +61,7 @@ bibliography: paper.bib
 
 ## Exemplar: survPen (hazard modelling)
 
-**Why relevant**: Hazard-based modelling, survival analysis, penalized splines — same domain as dfr.dist.
+**Why relevant**: Hazard-based modelling, survival analysis domain, penalized splines.
 
 **GitHub**: https://github.com/fauvernierma/survPen
 
@@ -110,7 +110,7 @@ bibliography: paper.bib
 
 ## Exemplar: BayesMFSurv (survival + misclassification)
 
-**Why relevant**: Bayesian survival models, misclassified failure events — closest to dfr.dist's domain of masked causes.
+**Why relevant**: Bayesian survival models, misclassified failure events.
 
 **GitHub**: https://github.com/Nicolas-Schmidt/BayesMFSurv
 
@@ -164,20 +164,3 @@ tags:
   - [domain-specific tag]
 ```
 
-### For dfr.dist Specifically
-Suggested tags:
-```yaml
-tags:
-  - R
-  - survival analysis
-  - hazard function
-  - maximum likelihood estimation
-  - reliability engineering
-```
-
-Competitor packages to name:
-- `survival` (semi-parametric Cox model, different paradigm)
-- `flexsurv` (parametric survival, fixed catalog of distributions)
-- `survPen` (penalized spline hazards, no MLE interface)
-- `eha` (event history analysis, Weibull/Gompertz focus)
-- `stats4::mle` (general MLE, no survival-specific features)

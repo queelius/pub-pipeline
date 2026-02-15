@@ -23,12 +23,14 @@ Each stage builds on the previous. CRAN gives the package legitimacy. JOSS gives
 
 Start by understanding where the package stands:
 
+**Load user config** (Read tool): Read `.claude/pub-pipeline.local.md` if it exists. Extract author metadata, `r.domain`, `r.audience`, `r.competitors`, and publication `targets` from the YAML frontmatter.
+
 ```
-1. Read DESCRIPTION for package metadata
-2. Check git log for development history
-3. Look for existing paper.md, CITATION.cff
-4. Check if already on CRAN (search CRAN)
-5. Check if already on JOSS (search joss.theoj.org)
+1. Read DESCRIPTION for package metadata (Read tool)
+2. Check git log for development history (Bash tool)
+3. Look for existing paper.md, CITATION.cff (Glob tool)
+4. Check if already on CRAN — search https://cran.r-project.org/package={name} (WebFetch tool)
+5. Check if already on JOSS — search joss.theoj.org (WebSearch tool)
 ```
 
 Classify the package into one of:
@@ -39,6 +41,8 @@ Classify the package into one of:
 | On CRAN, no paper.md | Start with JOSS audit |
 | On CRAN, has paper.md | Review paper, prepare JOSS submission |
 | On CRAN, published in JOSS | Consider JSS (if substantive methodology) |
+
+**Note**: If the package is bioinformatics-focused (genomics, proteomics, etc.), consider Bioconductor instead of CRAN. Bioconductor has its own submission process and is the standard distribution channel for bioinformatics R packages.
 
 Present the assessment to the user and confirm the plan before proceeding.
 
@@ -58,10 +62,20 @@ If the package is already on CRAN, skip to Phase 3.
 **Key CRAN submission steps** (when ready):
 1. `usethis::use_version("minor")` — bump version
 2. `devtools::check(args = "--as-cran")` — final check
-3. `devtools::check_win_devel()` — Windows testing
+3. Test on other platforms:
+   - `devtools::check_win_devel()` — Windows (win-builder)
+   - `rhub::check_for_cran()` — Multiple platforms via R-hub
 4. `devtools::submit_cran()` — submit
 5. Confirm via email link
 6. After acceptance: `usethis::use_github_release()`, then `usethis::use_dev_version()`
+
+**If CRAN rejects the submission**:
+1. Read the reviewer's email carefully — they identify specific issues
+2. Fix all identified issues (do not partially fix)
+3. Re-run `devtools::check(args = "--as-cran")` to verify
+4. Resubmit via `devtools::submit_cran()` — CRAN allows resubmission
+5. In `cran-comments.md`, note what was fixed since the previous submission
+6. Do not resubmit more than once per week unless requested by CRAN
 
 ### Phase 3: JOSS Readiness
 
@@ -105,8 +119,12 @@ Walk the user through JOSS submission:
    - Re-run `/joss-audit` after changes
 
 4. **Post-acceptance**:
-   - Create tagged release (e.g., `v1.0.0-joss`)
-   - Deposit on Zenodo: go to https://zenodo.org, link GitHub repo, create release
+   - Create tagged release (e.g., `v1.0.0`)
+   - Deposit on Zenodo:
+     1. Go to https://zenodo.org and log in with GitHub
+     2. Enable the Zenodo-GitHub integration for this repository (Settings → GitHub)
+     3. Create a GitHub release (this triggers automatic Zenodo archiving)
+     4. Copy the Zenodo DOI from the automatically created deposit
    - Update review issue with version number and Zenodo DOI
    - JOSS assigns paper DOI via Crossref
 
