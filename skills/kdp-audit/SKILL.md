@@ -127,7 +127,7 @@ If cover files don't exist, note as a critical gap.
 **Pricing and rights**:
 - ISBN: Optional (KDP provides free ASIN for eBooks, offers free ISBN for paperback)
 - Publication date: Can be set to auto-publish or scheduled
-- Territories: Where you hold distribution rights
+- Territories: Where distribution rights are held
 - DRM: Recommended to enable for eBooks
 
 Grep for metadata in manuscript front matter or config. If missing, list what needs to be provided via KDP dashboard.
@@ -310,8 +310,8 @@ For complete KDP requirements and submission workflow, consult:
 
 - **KDP review time**: 24-72 hours for eBooks, up to 5 business days for paperbacks
 - **Content guidelines**: No prohibited content (explicit sexual content requires erotica category, hate speech prohibited, public domain verification required)
-- **ISBN**: Optional for eBooks (Amazon provides ASIN). Free ISBN available for paperbacks or you can provide your own.
+- **ISBN**: Optional for eBooks (Amazon provides ASIN). Free ISBN available for paperbacks, or a custom ISBN can be provided.
 - **Royalty options**: 35% (no delivery cost) or 70% (delivery cost deducted, price restrictions apply)
 - **KDP Print vs. IngramSpark**: KDP is Amazon-exclusive; consider IngramSpark for wider distribution
 - **Preview before publishing**: Always download and review the digital previewer or order a proof copy
-- **Updates**: You can update manuscripts post-publication, but updates take 24-72 hours to propagate
+- **Updates**: Manuscripts can be updated post-publication, but updates take 24-72 hours to propagate

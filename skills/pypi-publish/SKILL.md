@@ -232,19 +232,19 @@ For complete PyPI requirements, metadata specifications, and publishing best pra
 
 ## Important Notes
 
-- **Version immutability**: Once a version is published to PyPI, it cannot be deleted or re-uploaded. You must increment the version for any changes. Use `X.Y.Z.postN` for post-release fixes or `X.Y.Z+1` for new features.
+- **Version immutability**: Once a version is published to PyPI, it cannot be deleted or re-uploaded. Increment the version for any changes. Use `X.Y.Z.postN` for post-release fixes or `X.Y.Z+1` for new features.
 
 - **Clean dist/ before building**: Always `rm -rf dist/*` before running `python -m build`. Stale artifacts from previous builds can cause confusion or upload wrong files.
 
-- **Authentication with `__token__`**: When prompted for username, always use `__token__` (literal string). The password is your API token. Never commit tokens to version control.
+- **Authentication with `__token__`**: When prompted for username, always use `__token__` (literal string). The password is the API token. Never commit tokens to version control.
 
 - **Trusted Publishers (GitHub Actions OIDC)**: For automated publishing from GitHub Actions, set up a Trusted Publisher at https://pypi.org/manage/account/publishing/. This eliminates the need for long-lived API tokens. The workflow uses OIDC authentication.
 
-- **TestPyPI is not a staging environment**: TestPyPI is for testing the upload and installation process. It is not a full mirror of PyPI and may not have all your dependencies. Always test with `--extra-index-url https://pypi.org/simple/` to allow dependencies from production PyPI.
+- **TestPyPI is not a staging environment**: TestPyPI is for testing the upload and installation process. It is not a full mirror of PyPI and may not have all dependencies. Always test with `--extra-index-url https://pypi.org/simple/` to allow dependencies from production PyPI.
 
 - **Classifiers matter**: PyPI classifiers affect discoverability. Include classifiers for development status (Alpha/Beta/Stable), license, intended audience, and all supported Python versions (e.g., "Programming Language :: Python :: 3.8").
 
-- **README is your PyPI homepage**: The README file becomes the project description page on PyPI. Make sure it includes installation instructions, quick start examples, and links to documentation.
+- **README is the PyPI homepage**: The README file becomes the project description page on PyPI. Ensure it includes installation instructions, quick start examples, and links to documentation.
 
 - **Build tool requirements**: Ensure `build` and `twine` are installed before running this workflow:
   ```bash

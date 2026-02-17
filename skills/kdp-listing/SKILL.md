@@ -55,7 +55,7 @@ The blurb is the single most important marketing asset. It appears on the Amazon
 **Check existing blurb**: If `kdp.blurb` is non-empty in the config, present it and ask: refine the existing blurb, or start fresh?
 
 **Consult exemplars** (Read tool):
-Read `${CLAUDE_PLUGIN_ROOT}/docs/kdp-exemplars.md` for genre-appropriate blurb structures, anti-patterns, and annotated examples.
+Reference the exemplar blurb patterns for genre-appropriate structures, anti-patterns, and annotated examples.
 
 **Structure by book type**:
 
@@ -86,7 +86,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/docs/kdp-exemplars.md` for genre-appropriate blurb s
 Each keyword slot can hold a phrase up to 50 characters. Keywords supplement the title, subtitle, and categories — they help readers find the book through Amazon search but do not appear on the listing page.
 
 **Consult exemplars** (Read tool):
-Read the keyword strategies section of `${CLAUDE_PLUGIN_ROOT}/docs/kdp-exemplars.md` for effective patterns and TOS boundaries.
+Consult the exemplars reference doc for effective keyword patterns and TOS boundaries.
 
 **Generate keyword candidates** using these strategies:
 - Genre + subgenre phrases (e.g., "dark fantasy sword and sorcery")
@@ -105,10 +105,10 @@ Read the keyword strategies section of `${CLAUDE_PLUGIN_ROOT}/docs/kdp-exemplars
 
 ### 5. BISAC Categories (Up to 3)
 
-Amazon uses BISAC (Book Industry Standards and Advisory Committee) codes for browse classification. You select 2 categories at setup (3 for print books). After publication, you can request up to 10 total via KDP support.
+Amazon uses BISAC (Book Industry Standards and Advisory Committee) codes for browse classification. Select 2 categories at setup (3 for print books). After publication, request up to 10 total via KDP support.
 
 **Consult exemplars** (Read tool):
-Read the category selection section of `${CLAUDE_PLUGIN_ROOT}/docs/kdp-exemplars.md` for example BISAC paths and the niche-vs-broad trade-off.
+Consult the exemplars reference doc for example BISAC paths and the niche-vs-broad trade-off.
 
 **Recommend specific subcategories** over broad top-level categories. Choosing "Fiction > Fantasy > Epic" places the book in three browse paths (Epic, Fantasy, Fiction), while choosing just "Fiction > Fantasy" gives only two.
 
@@ -123,7 +123,7 @@ The author bio appears on the Amazon product page and the Author Central page. M
 **Pull existing data**: Use `author.name` (or `kdp.pen_name` if set) and `author.bio` from the config as a starting point.
 
 **Consult exemplars** (Read tool):
-Read the author bio section of `${CLAUDE_PLUGIN_ROOT}/docs/kdp-exemplars.md` for genre conventions and annotated examples.
+Consult the exemplars reference doc for genre conventions and annotated bio examples.
 
 **Adapt for genre context**:
 - *Genre fiction* (fantasy, thriller, sci-fi, romance): Third person. Lead with genre credentials and personality. Light tone is welcome.
