@@ -97,6 +97,13 @@ If the file is missing, inform the user and offer to create one from the templat
 - Full cover height: trim_height + 0.25" bleed
 - Look for files matching: `paperback-cover.pdf`, `full-cover.pdf`, `cover-print.*`
 
+**Actual dimension verification** (Bash tool):
+- If `identify` (ImageMagick) is available: `identify -format "%wx%h" cover.jpg`
+- Otherwise fall back to `file cover.jpg` which often reports dimensions
+- For eBook cover: verify dimensions are at least 2560x1600, verify aspect ratio is approximately 1.6:1
+- For paperback cover PDF: verify resolution is at least 300 DPI
+- Report actual vs required dimensions in the audit output
+
 **Cover content requirements**:
 - Title must be clearly readable at thumbnail size
 - Author name present
@@ -151,20 +158,72 @@ Verify compilation succeeds with no critical errors.
 - Verify `.bib` file exists and is referenced
 - Run `makeindex` and `bibtex` successfully
 
+### 5b. eBook Validation
+
+Check for eBook-specific issues that affect Kindle rendering and KDP acceptance.
+
+**EPUB validation** (Glob tool, Bash tool):
+- Check if `.epub` files exist in the project
+- If `epubcheck` is available (`which epubcheck`), run it on the EPUB file and report results
+- If `epubcheck` is not installed, note it as a recommendation and list common EPUB issues to manually check:
+  - Broken NCX/nav table of contents
+  - Missing cover image reference in OPF manifest
+  - Invalid HTML entities in content
+  - CSS that won't render on Kindle (floats, absolute positioning, complex grid/flexbox)
+- If no EPUB exists but `.md` or `.docx` source files do, recommend conversion via Pandoc before audit:
+  ```bash
+  pandoc manuscript.md -o manuscript.epub --toc --metadata title="Book Title"
+  ```
+- Note: Kindle Direct Publishing accepts EPUB, DOCX, and PDF. EPUB gives the most control over eBook formatting.
+
+### 5c. Kindle Format Checks
+
+Check for issues that specifically break on Kindle devices:
+
+**Footnotes** (Grep tool):
+- Search for `\footnote` in LaTeX source, or footnote markers in DOCX/HTML
+- Kindle handles footnotes poorly — recommend converting to endnotes for eBooks
+
+**Wide tables** (Grep tool):
+- Flag tables with more than 3 columns — Kindle screens are narrow and tables don't reflow well
+- Recommend converting wide tables to lists or simplifying
+
+**Complex CSS** (Grep tool):
+- If CSS files exist, flag advanced layout rules: absolute positioning, floats, flexbox, grid, fixed widths in pixels
+- Kindle's CSS support is limited — flag any rules that won't render correctly
+
+**Large images** (Bash tool):
+- Flag individual images over 5MB — they slow loading on Kindle
+- Check with `ls -la` on image files or `identify` if ImageMagick is available
+
 ### 6. Fiction Only
 
 If manuscript is fiction or narrative nonfiction:
 
 **Chapter structure** (Grep tool):
-- Front matter: Title page, copyright, dedication (optional), TOC
 - Body: Chapters with consistent heading styles
-- Back matter: Acknowledgments, About the Author, Other Books
+- Verify chapter numbering is sequential with no gaps
+- Check for consistent chapter title formatting (all caps, title case, etc.)
+
+**Front matter order validation** (Grep/Read tools):
+- Expected order for fiction: title page -> copyright page -> dedication (optional) -> epigraph (optional) -> table of contents
+- Flag if critical elements are missing (title page, copyright page)
+- Flag if elements are out of standard order
+
+**Back matter order validation** (Grep/Read tools):
+- Expected order: acknowledgments (optional) -> about the author -> also by this author (optional) -> preview of next book (optional)
+- Flag if "About the Author" section is missing entirely — this is expected by KDP and readers
 
 **Scene breaks and formatting**:
 - Scene breaks marked with `* * *` or similar (not just blank lines)
 - Dialog formatting: Consistent use of em-dashes vs. quotation marks
 - Paragraph indentation: First line indent (0.25-0.5") except after scene breaks
 - No widows/orphans (single lines at top/bottom of page)
+
+**Scene break consistency** (Grep tool):
+- Check that scene breaks use a consistent marker throughout (all `* * *`, all `---`, all `###`, etc.)
+- Flag if multiple different scene break styles are used in the same manuscript
+- Flag if bare blank lines (no marker) are used as scene breaks — these can be lost in eBook conversion
 
 **Special elements**:
 - Epigraphs formatted consistently
@@ -200,6 +259,7 @@ Format the report as:
 ## Cover Specifications
 - [ ] or [x] eBook cover: {resolution}, {ratio}, {format}
 - [ ] or [x] Paperback cover: {resolution}, spine width {calc}
+- [ ] or [x] Cover dimensions verified: {actual} (required: {minimum})
 
 ## Metadata
 - [ ] or [x] Title and subtitle
@@ -215,10 +275,16 @@ Format the report as:
 - [ ] or [x] Index and bibliography present
 
 ## Fiction Only
-- [ ] or [x] Front matter, body, back matter structure
+- [ ] or [x] Front matter order: title -> copyright -> dedication -> TOC
+- [ ] or [x] Back matter includes About the Author
+- [ ] or [x] Scene breaks use consistent markers
 - [ ] or [x] Scene breaks clearly marked
 - [ ] or [x] Dialog formatting consistent
 - [ ] or [x] Paragraph indentation correct
+
+## eBook Validation
+- [ ] or [x] EPUB validates (epubcheck)
+- [ ] or [x] No Kindle-breaking issues (footnotes, wide tables, complex CSS)
 
 ## Recommended Next Steps
 1. [Ordered list of actions to reach READY status]
