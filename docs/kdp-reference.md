@@ -474,4 +474,108 @@ Inside margin = 0.5" + (0.125" per 150 pages) for Color
 
 ---
 
-**Last Updated**: 2026-02-15 (based on current KDP policies)
+## KDP Account Setup Walkthrough
+
+First-time publishers must complete the following before submitting a book:
+
+1. **Create account**: Go to https://kdp.amazon.com and sign in with an Amazon account (or create one)
+2. **Tax interview**: Complete the tax interview — W-9 for US residents, W-8BEN for international authors. Required before royalties can be paid.
+3. **Bank account**: Add bank account details for royalty payments (ACH direct deposit for US, wire transfer for international). Minimum payout threshold: $100.
+4. **Email verification**: Verify the email address associated with the KDP account. All review notifications and sales reports go to this address.
+
+---
+
+## Genre-Aware Pricing Guide
+
+### eBook Price Ranges by Genre
+
+| Genre | Debut/New Author | Established Author | Notes |
+|-------|------------------|--------------------|-------|
+| **Fiction** | $2.99-$6.99 | $4.99-$9.99 | $0.99 as loss leader for series starters |
+| **Nonfiction** | $4.99-$9.99 | $4.99-$9.99 | Higher price justified by expertise |
+| **Technical** | $9.99-$29.99 | $9.99-$29.99 | 70% royalty caps at $9.99; above $9.99 earns 35% |
+
+### Paperback Pricing
+
+KDP calculates printing cost based on page count, paper type, ink type, and trim size.
+
+**Printing cost examples** (6x9 trim, B&W interior):
+- 150 pages, white paper: ~$2.71 printing cost
+- 200 pages, white paper: ~$3.38 printing cost
+- 300 pages, white paper: ~$4.50 printing cost
+- 300 pages, cream paper: ~$4.70 printing cost
+
+**Royalty formula**: (list price - printing cost) x 0.60
+
+**Example**: 300-page book, $14.99 list price, $4.50 printing cost
+- Royalty: ($14.99 - $4.50) x 0.60 = $10.49 x 0.60 = **$6.29**
+
+**Minimum list price**: Must cover printing cost + Amazon's share. Use KDP's pricing calculator during submission for exact minimum.
+
+### Typical Paperback Price Ranges
+
+| Genre | Price Range | Notes |
+|-------|------------|-------|
+| **Fiction** | $12.99-$16.99 | Standard trade paperback |
+| **Technical** | $29.99-$49.99 | Higher page count, specialized content |
+| **Children's** | $8.99-$14.99 | Color interior increases printing cost |
+
+---
+
+## Post-Publication Detail
+
+### Author Central Setup
+
+Author Central (https://authorcentral.amazon.com) is a separate service from KDP that manages the public-facing author page on Amazon.
+
+**Steps**:
+1. Claim the author page using the same name as the KDP author name
+2. Upload author photo (professional, minimum 300x300 pixels)
+3. Add biography (from `kdp.author_bio` in config — can be longer/different from the product page bio)
+4. Link all books to the author profile (automatic for KDP titles, manual for other publishers)
+5. Add editorial reviews if available (blurbs, testimonials, review excerpts)
+6. Connect blog or social media feeds (optional)
+
+### A+ Content
+
+A+ Content adds rich media (images, comparison charts, expanded descriptions) below the main product description on the Amazon product page.
+
+**Eligibility**: Available for KDP Select books or via vendor/publisher accounts.
+
+**Impact**: A+ Content typically increases conversion rate (visitors who buy) by providing more visual and structured information about the book.
+
+**Content types**: Author story, feature highlights, comparison charts, image galleries, expanded "about the author" section.
+
+### Launch Promotion Strategies
+
+**KDP Countdown Deals** (KDP Select only):
+- Temporary price reduction with a visible countdown timer on the product page
+- Duration: 1-7 days
+- Available once per 90-day enrollment period
+- Revenue counts toward bestseller rank at the discounted price
+
+**Free Book Promotions** (KDP Select only):
+- Set the eBook price to $0.00 for up to 5 days per 90-day enrollment period
+- Drives downloads and visibility but generates no direct revenue
+- Free downloads do NOT count toward bestseller rank (separate "Top Free" list)
+- Best used for series starters to hook readers into buying subsequent volumes
+
+**Goodreads Integration**:
+- Claim the book on Goodreads (separate from Amazon account)
+- Import book details from Amazon
+- Connect author profile to Goodreads Author Program
+- Goodreads is a major book discovery platform — active presence helps discoverability
+
+### Ongoing Monitoring
+
+**Sales dashboard**: Check KDP reports for daily/weekly sales, Kindle Unlimited page reads (if enrolled), and royalty accruals.
+
+**Reviews**: Monitor customer reviews via Author Central. Engage professionally if needed — never argue with reviewers or solicit positive reviews.
+
+**Ranking**: Track Amazon Best Sellers Rank (ABSR) in chosen categories. Ranking is updated hourly based on recent sales velocity.
+
+**Updates**: Upload corrected manuscripts or updated covers anytime. Changes propagate in 24-72 hours. Major content changes may warrant a new edition.
+
+---
+
+**Last Updated**: 2026-02-17 (based on current KDP policies)
