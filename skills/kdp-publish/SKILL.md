@@ -5,273 +5,286 @@ description: "This skill should be used when the user asks to \"publish on KDP\"
 
 # KDP Book Publishing Workflow
 
-Guide the complete workflow for publishing a book through Amazon KDP (Kindle Direct Publishing). This skill covers manuscript preparation, cover creation, metadata setup, pricing strategy, and the submission process for both eBooks and paperbacks.
+Orchestrate the full workflow for publishing a book through Amazon KDP (Kindle Direct Publishing): audit the manuscript, craft the listing, prepare files, and submit. This skill coordinates `/kdp-audit` and `/kdp-listing` into a phased pipeline, then walks through the mechanical submission steps on the KDP dashboard.
+
+## Strategy
+
+The recommended publication sequence:
+
+1. **Audit** -- Verify the manuscript meets KDP formatting and content requirements
+2. **Listing** -- Craft blurb, keywords, categories, and author bio (the marketing artifacts that determine discoverability)
+3. **Prepare** -- Convert manuscript to final format, verify cover specs
+4. **Submit** -- Walk through the KDP dashboard, upload files, set pricing, publish
+
+Each phase gates the next. Do not submit a manuscript that fails audit. Do not fill in listing fields on the dashboard without the artifacts from `/kdp-listing`. The user controls the pace -- present the phase map, confirm the plan, and proceed one phase at a time.
 
 ## Workflow
 
-### 1. Load User Config
+### Phase 1: Assess Current State
 
-Read `.claude/pub-pipeline.local.md` if it exists (Read tool). Extract the `kdp` configuration section and `author` metadata from YAML frontmatter:
+Determine where the book stands in the pipeline so you can skip completed phases.
 
-```yaml
-kdp:
-  pen_name: null                       # if different from author.name
-  publisher: null                      # imprint name, if any
-  categories: []                       # BISAC category codes
-author:
-  name: "Author Name"
-  email: "author@example.com"
-  bio: "Brief author bio"
-```
+**Load user config** (Read tool): Read `.claude/pub-pipeline.local.md` if it exists. Extract the `kdp` section and `author` metadata from YAML frontmatter. If the file is missing, offer to create one from the template at `${CLAUDE_PLUGIN_ROOT}/docs/user-config-template.md`.
 
-If the file is missing, inform the user and offer to create one from the template at `${CLAUDE_PLUGIN_ROOT}/docs/user-config-template.md`.
+**Detect manuscript files** (Glob tool): Search for manuscript files in the project:
+- `.tex` files (LaTeX -- technical books)
+- `.docx` files (Word -- fiction/nonfiction)
+- `.epub` files (eBook source)
+- `.md` files (Markdown manuscripts)
+- `.pdf` files (final output)
+- `.kpf` files (Kindle Create project)
 
-### 2. Assess Current State
+Classify the manuscript type: Technical (LaTeX, math, code), Fiction (chapters, dialog), or General nonfiction.
 
-Before proceeding, evaluate the manuscript's readiness:
+**Check what already exists** (Glob/Read tools):
+- Cover files? (`cover*.jpg`, `cover*.pdf`, `paperback-cover.*`, `full-cover.*`)
+- Audit already done? (Look for recent audit report in conversation history or notes)
+- Listing artifacts in config? (`kdp.blurb`, `kdp.keywords`, `kdp.categories` populated?)
+- Manuscript in final format? (compiled PDF, validated EPUB)
 
-**Recommend running `/kdp-audit` first** if the user hasn't already. This skill provides detailed formatting validation.
+**Present status table** to the user summarizing findings.
 
-**Quick assessment** (if audit not run yet):
-- Manuscript format: LaTeX, DOCX, EPUB, Markdown, or PDF
-- Manuscript type: Technical (math/code), Fiction, or General nonfiction
-- Cover status: Does cover art exist? (Check for `cover*.jpg`, `cover*.pdf`)
-- ISBN status: Will user provide ISBN or use KDP's free ASIN/ISBN?
+**Decision matrix** -- determine where to enter the pipeline:
 
-If critical gaps exist (manuscript not formatted, no cover, compilation errors), address those before proceeding to KDP submission.
+| State | Next Phase |
+|-------|------------|
+| No manuscript found | Cannot proceed -- ask user for manuscript location |
+| Manuscript exists, no audit done | Phase 2: Audit |
+| Audit passed, no listing artifacts in config | Phase 3: Listing |
+| Listing artifacts ready, manuscript not in final format | Phase 5: Manuscript Preparation |
+| Everything ready, not yet submitted | Phase 6: Cover Preparation or Phase 7: Submit |
+| Published, not verified | Phase 10: Post-Publish |
 
-### 3. Manuscript Preparation
+Present the recommended plan and confirm with the user before proceeding.
+
+### Phase 2: Audit
+
+Recommend running `/kdp-audit` (the `kdp-audit` skill) to evaluate the manuscript against KDP requirements.
+
+The audit checks interior formatting, cover specs, metadata completeness, and genre-specific requirements. It produces a structured gap report with Critical / Warnings / Passed sections.
+
+If critical gaps are found:
+1. Present the gap report to the user
+2. Offer to fix automatable issues (margins, missing front matter, scene break markers)
+3. Guide manual fixes (cover creation, content revisions)
+4. Re-audit after fixes
+
+**Gate**: The manuscript must pass audit (no critical gaps) before proceeding to Phase 3. Warnings are acceptable but should be noted for later attention.
+
+### Phase 3: Craft Listing
+
+Recommend running `/kdp-listing` (the `kdp-listing` skill) to generate the four marketing artifacts:
+- Blurb (book description, max 4000 characters with HTML formatting)
+- Keywords (7 keyword phrases for Amazon search)
+- BISAC categories (2-3 browse categories)
+- Author bio (for the product page and Author Central)
+
+The listing skill reads the manuscript context, consults exemplars, generates drafts, iterates with the user, and saves all artifacts to `.claude/pub-pipeline.local.md` under the `kdp` section.
+
+**Gate**: All four artifacts must be saved to the config before proceeding. Phase 7 reads them from the config during dashboard submission -- if they are missing, the workflow will stall.
+
+### Phase 4: Pre-Order Setup (Optional)
+
+Ask the user whether they want to set up a pre-order before the book is finalized.
+
+**When pre-orders make sense**:
+- Fiction launches where Day 1 ranking matters (pre-orders count toward release-day sales rank)
+- Books with an existing audience or mailing list to drive early orders
+- Series releases where readers of previous volumes will pre-order
+
+**Pre-order mechanics**:
+- Available up to 90 days before publication date
+- Upload a placeholder manuscript or the final manuscript
+- Set publication date and price (can be changed later)
+- Final manuscript must be uploaded at least 72 hours before publication date
+- If you miss the 72-hour deadline, KDP may block your pre-order privileges for one year
+
+**How to set up**:
+1. Create the title on KDP dashboard (see Phase 7 steps 1-6)
+2. Choose "Make this book available for pre-order" instead of publishing immediately
+3. Set the release date
+4. Upload placeholder or final manuscript
+5. Complete pricing (Phase 8)
+
+If not using pre-orders, skip to Phase 5.
+
+### Phase 5: Manuscript Preparation
 
 Ensure the manuscript is in final publishable form.
 
-**Format conversion** (if needed):
+**Format conversion** (Bash tool):
 
-**LaTeX to PDF** (Bash tool):
+*LaTeX to PDF*:
 ```bash
 cd /path/to/manuscript && pdflatex -interaction=nonstopmode manuscript.tex
 ```
-Run multiple times to resolve cross-references. Verify PDF quality: fonts embedded, margins correct, page numbers start after front matter.
+Run multiple times to resolve cross-references. For books with bibliography: run `pdflatex`, then `bibtex`, then `pdflatex` twice more. Verify: fonts embedded, margins correct, page numbers start after front matter.
 
-**Markdown to EPUB** (Bash tool):
+*Markdown to EPUB*:
 ```bash
 pandoc manuscript.md -o manuscript.epub --toc --metadata title="Book Title"
 ```
-Validate EPUB: `epubcheck manuscript.epub` (if epubcheck is installed).
+Validate with `epubcheck manuscript.epub` if available.
 
-**DOCX to PDF** (via Word or LibreOffice):
-- Use built-in PDF export with fonts embedded
-- Or convert via Bash: `libreoffice --headless --convert-to pdf manuscript.docx`
+*DOCX to PDF* (Bash tool):
+```bash
+libreoffice --headless --convert-to pdf manuscript.docx
+```
+Or use Word's built-in PDF export with fonts embedded.
 
 **Final proofread checklist**:
-- [ ] Front matter complete: title page, copyright, dedication (optional), TOC
-- [ ] Chapter headings consistent
+- [ ] Front matter complete (title page, copyright, dedication, TOC)
+- [ ] Chapter headings consistent in style
 - [ ] Page numbers start after front matter
-- [ ] No typos in TOC or index
 - [ ] All images/figures embedded and captioned
-- [ ] Bibliography/references formatted correctly
-- [ ] Back matter complete: acknowledgments, About the Author, Other Books
+- [ ] Bibliography/references formatted correctly (if applicable)
+- [ ] Back matter complete (acknowledgments, About the Author)
+- [ ] No orphan blank pages
 
-### 4. Cover Preparation
+### Phase 6: Cover Preparation
 
-Verify cover meets KDP specifications.
+Verify cover files meet KDP specifications.
 
 **eBook cover requirements**:
-- Minimum resolution: 2560×1600 pixels
-- Aspect ratio: 1.6:1 (portrait, height 1.6× width)
-- Color mode: RGB
-- Format: JPEG or TIFF, <50MB
-- Title readable at thumbnail size (Amazon search results)
+- Minimum 2560x1600 pixels, aspect ratio 1.6:1
+- RGB color mode, JPEG or TIFF format, under 50MB
+- Title readable at thumbnail size (Amazon search results show small thumbnails)
 
 **Paperback cover requirements**:
-- Resolution: 300 DPI minimum
-- Color mode: CMYK for print (or RGB PDF)
-- Format: PDF preferred (flattened layers)
-- Full cover = front + spine + back + bleed
+- 300 DPI minimum, PDF preferred (flattened layers)
+- Full cover = front + spine + back + bleed (0.125" each side)
 
 **Spine width calculation**:
-- White paper: `page_count × 0.002252` inches
-- Cream paper: `page_count × 0.0025` inches
-- Example: 300-page book on white = 300 × 0.002252 = 0.6756 inches
+- White paper: `page_count x 0.002252` inches
+- Cream paper: `page_count x 0.0025` inches
 
 **Full cover dimensions**:
-- Width: `(trim_width × 2) + spine_width + 0.25` inches (0.125" bleed each side)
-- Height: `trim_height + 0.25` inches (0.125" bleed top/bottom)
-- Example for 6×9 book with 300 pages on white paper:
-  - Width: (6 × 2) + 0.6756 + 0.25 = 12.9256 inches
-  - Height: 9 + 0.25 = 9.25 inches
+- Width: `(trim_width x 2) + spine_width + 0.25` inches
+- Height: `trim_height + 0.25` inches
 
-**KDP Cover Calculator**: Direct the user to https://kdp.amazon.com/en_US/cover-calculator to verify dimensions.
+**Verify dimensions** (Bash tool): Use `identify -format "%wx%h" cover.jpg` (ImageMagick) or `file cover.jpg` to check actual dimensions against requirements.
 
-If cover files don't exist, pause workflow and recommend hiring a designer or using KDP Cover Creator tool.
+Direct the user to the **KDP Cover Calculator**: https://kdp.amazon.com/en_US/cover-calculator
 
-### 5. KDP Account Setup
+If cover files do not exist, pause and recommend hiring a designer or using KDP Cover Creator (basic built-in tool for simple designs).
 
-**Guide to account creation** (first-time publishers):
-1. Go to https://kdp.amazon.com
-2. Sign in with Amazon account (or create one)
-3. Complete tax interview (W-9 for US authors, W-8BEN for international)
-4. Add bank account details for royalty payments (ACH direct deposit)
-5. Verify email address
+### Phase 7: KDP Dashboard Submission
 
-**Tax interview**: Required by IRS for royalty reporting. Collect:
-- Legal name
-- SSN/EIN (US) or tax ID (international)
-- Address
-- Certify tax status (individual, company, non-US)
+Walk the user through the KDP dashboard "Create a New Title" process. This phase reads listing artifacts from the config (populated by `/kdp-listing` in Phase 3) rather than generating them inline.
 
-**Payment setup**: Royalties paid monthly ~60 days after month-end. Minimum threshold: $100 (direct deposit) or $10 (check, for some countries).
+**KDP Account Setup** (first-time publishers only):
+1. Go to https://kdp.amazon.com and sign in (or create an Amazon account)
+2. Complete tax interview (W-9 for US, W-8BEN for international)
+3. Add bank account for royalty payments (ACH direct deposit)
+4. Verify email address
 
-### 6. Book Creation Walkthrough
+**Book Details** (step through dashboard fields):
 
-Step through the KDP dashboard's "Create a New Title" process.
+1. **Language and Title**: Select language. Enter title (max 200 chars), subtitle (optional), series name and number (if applicable), edition number (if revised edition).
 
-**Step 1: Language and Title**:
-- Language: Select primary language
-- Book title: Max 200 characters, descriptive but not keyword-stuffed
-- Subtitle: Optional, max 200 characters
-- Series: If book is part of a series, enter series name and number
-- Edition number: Use for revised editions (e.g., "2nd Edition")
+2. **Author and Contributors**: Use `kdp.pen_name` from config (or `author.name` if no pen name). Add co-authors, editors, illustrators, translators as contributors.
 
-**Step 2: Author and Contributors**:
-- Author name: Use real name or pen name (from config: `kdp.pen_name` or `author.name`)
-- Contributors: Add co-authors, editors, illustrators, translators
-- If using a pen name, decide if you want Amazon Author Central page under pen name or real name
+3. **Description**: Paste the blurb from `kdp.blurb` in the config. Verify HTML formatting renders correctly in the preview. If `kdp.blurb` is empty, stop and run `/kdp-listing` first.
 
-**Step 3: Description**:
-- Max 4000 characters
-- HTML formatting supported: `<b>`, `<i>`, `<u>`, `<br>`, `<ul>`, `<li>`
-- Start with hook (1-2 sentences)
-- Include "What readers will learn" or "What happens in the story"
-- End with author credentials or call-to-action
-- Tip: Use Amazon's "Enhanced Typesetting" preview to test HTML
+4. **Publishing Rights**: Ask the user:
+   - "I own the copyright" (original works)
+   - "This is a public domain work" (classics, expired copyright)
+   - Rights holder confirmation (licensed content)
 
-**Step 4: Publishing Rights**:
-- "I own the copyright" (for original works)
-- "This is a public domain work" (for classics, expired copyright)
-- "This is not a public domain work and I hold the necessary publishing rights" (for licensed content)
+5. **Keywords**: Enter the 7 keywords from `kdp.keywords` in the config. If empty, stop and run `/kdp-listing` first.
 
-**Step 5: Keywords and Categories**:
-- **Keywords**: Up to 7 keywords or phrases (2-3 words each). Think: what would readers search for?
-  - Use config: `kdp.categories` as starting point
-  - Avoid spam (no repetition of title words, no misleading terms)
-  - Example for technical book: "Python machine learning", "data science tutorial", "AI programming guide"
-- **Categories**: Select up to 2 BISAC codes during setup (can request 3rd via KDP support)
-  - Browse BISAC codes: https://bisg.org/page/bisacedition
-  - Example: "Computers > Programming > Artificial Intelligence"
-  - For fiction: Genre + subgenre (e.g., "Fiction > Science Fiction > Space Opera")
+6. **Categories**: Select the BISAC categories from `kdp.categories` in the config. If empty, stop and run `/kdp-listing` first.
 
-**Step 6: Age and Grade Range** (if applicable):
-- Required for children's books
-- Optional for YA (select "Young Adult" and specify 12-18)
+7. **Age and Grade Range**: Required for children's books. Optional for YA (select 12-18). Skip for adult books.
 
-### 7. Pricing Strategy
+8. **Upload Manuscript**: eBook accepts EPUB, DOCX, or PDF. Paperback accepts PDF only (PDF/X-1a:2001 recommended). Wait for conversion (30 seconds to 5 minutes).
 
-**eBook pricing**:
-- **70% royalty**: Price must be $2.99-$9.99 (USD). Available in most countries. Delivery cost deducted (typically $0.10-$0.30 per download based on file size).
-- **35% royalty**: Any price $0.99+. No delivery cost. Use for short books or books outside $2.99-$9.99 range.
-- KDP Select (Kindle Unlimited): Enroll for 90 days (auto-renews). Exclusive to Amazon. Earn royalties based on pages read. Recommended for debut authors.
+9. **Upload Cover**: eBook: single front cover image (JPEG/TIFF). Paperback: full wraparound cover PDF or use KDP Cover Creator.
+
+10. **KDP Previewer**: Review the book in Kindle, tablet, and phone views. Check for text overflow, broken images, TOC links, page breaks, extra blank pages, and font substitution.
+
+**Multi-format coordination** (if publishing both eBook and paperback):
+- Create the eBook first, then add paperback as a linked format from the same title page
+- Linked formats share a single Amazon product page (one set of reviews, one "Look Inside")
+- Ensure metadata matches exactly across formats (title, author, description)
+- Cover files are different for each format (front-only for eBook, full wrap for paperback)
+
+### Phase 8: Pricing
+
+These are interactive decisions made during the workflow, not pre-populated from config.
+
+**eBook royalty tiers**:
+- **70% royalty**: Price must be $2.99-$9.99. Delivery cost deducted (~$0.10-$0.30 per download based on file size). Best for most books.
+- **35% royalty**: Any price $0.99+. No delivery cost. Use for short works, loss leaders, or prices outside the $2.99-$9.99 range.
+
+**KDP Select enrollment**:
+- Exclusive to Amazon for 90 days (auto-renews). Cannot sell eBook on other platforms during enrollment.
+- Benefits: Kindle Unlimited (readers borrow, you earn per page read), Kindle Countdown Deals, Free Book Promotions.
+- Trade-off: No wide distribution (Apple Books, Kobo, Barnes & Noble). Good for debut authors building readership on Amazon. Not ideal if you have existing sales channels elsewhere.
+
+**Genre-aware price recommendations**:
+- Fiction eBook: $2.99-$6.99 typical (debut), $4.99-$9.99 (established)
+- Nonfiction eBook: $4.99-$9.99 typical
+- Technical eBook: $9.99-$29.99 (but 70% royalty caps at $9.99)
+- Fiction paperback: $12.99-$16.99 typical
+- Technical paperback: $29.99-$49.99 typical
 
 **Paperback pricing**:
-- KDP calculates printing cost based on: page count, paper type (white/cream), ink (black/color), trim size
-- Printing cost example: 300-page 6×9 book on white paper = ~$4.50
-- Set list price: Must be above printing cost + minimum royalty margin
-- Royalty: (List price - printing cost) × 0.60 (60% of profit after printing)
-- Example: $14.99 list price - $4.50 printing = $10.49 × 0.60 = $6.29 royalty per sale
+- KDP calculates printing cost based on page count, paper type, ink type, and trim size
+- Example: 300-page 6x9 on white paper ~ $4.50 printing cost
+- Royalty: (list price - printing cost) x 0.60
+- Set list price above printing cost + minimum margin
 
-**Pricing tools**:
-- Use KDP's Pricing Calculator: https://kdp.amazon.com/en_US/help/topic/G200634560
-- Consider market: Technical books $29-$49, Fiction $9.99-$14.99, Novellas $2.99-$4.99
+**Territories**: Choose "Worldwide rights" if you hold global rights, or select specific countries.
 
-**Territories**:
-- Choose "Worldwide rights" if you hold rights globally
-- Or select specific countries if you've licensed rights elsewhere
+### Phase 9: Publish
 
-### 8. Upload and Preview
-
-**Upload manuscript**:
-- eBook: Upload EPUB, MOBI, DOCX, or PDF
-- Paperback: Upload PDF only (PDF/X-1a:2001 recommended for best results)
-- Wait for conversion (30 seconds to 5 minutes)
-
-**Upload cover**:
-- eBook: Upload single front cover image (JPEG/TIFF)
-- Paperback: Upload full wraparound cover PDF OR use KDP Cover Creator (basic tool for simple designs)
-
-**Use KDP Previewer**:
-- KDP provides online previewer for eBooks (shows Kindle, tablet, phone views)
-- Check for formatting issues: text overflow, broken images, TOC links, page breaks
-- For paperbacks, order a proof copy ($5-$10 including shipping) — highly recommended before publishing
-
-**Common issues to check**:
-- Images too large or too small
-- Fonts not embedded (can cause substitution)
-- Broken hyperlinks in TOC
-- Extra blank pages
-- Chapter headings cut off
-
-Fix issues by re-uploading corrected manuscript. No limit on revisions before publishing.
-
-### 9. Publish
-
-**Final review**:
-- Double-check all metadata: title, author, description, keywords, categories
-- Verify pricing in all markets (different currencies)
-- Review preview one more time
-- Check ISBN: KDP-assigned or your own?
+**Final review checklist**:
+- [ ] All metadata correct (title, author, description, keywords, categories)
+- [ ] Pricing set for all territories
+- [ ] Preview reviewed and approved
+- [ ] ISBN decision made (KDP-assigned or your own)
 
 **Submit for review**:
-- Click "Publish Your Kindle eBook" or "Approve Proof" (for paperback)
-- KDP review: 24-72 hours typical (up to 5 business days for paperbacks)
-- You'll receive email when book goes live
+- Click "Publish Your Kindle eBook" or "Approve Proof" (paperback)
+- Review timeline: 24-72 hours for eBooks, up to 5 business days for paperbacks
+- Email notification when the book goes live
 
-**What KDP reviews**:
-- Cover quality (readable, no blurry images)
-- Content guidelines (no prohibited content)
-- Metadata accuracy (title matches manuscript, description not misleading)
-- Page quality (paperback only — margins, bleed, print quality)
+**For paperback**: Strongly recommend ordering a proof copy before approving ($5-$10 including shipping). Check print quality, margins, spine alignment, and color accuracy on actual paper. You can order proofs without publishing.
 
-### 10. Post-Publish
+### Phase 10: Post-Publish
 
-**Verify listing** (after approval):
-1. Search for your book on Amazon.com (use exact title or ISBN/ASIN)
-2. Check "Look Inside" preview is correct
-3. Verify categories and keywords display as expected
-4. Test "Buy" button or Kindle Unlimited enrollment
+After KDP approves the book:
 
-**Update Author Central**:
-- Go to https://authorcentral.amazon.com
-- Add author bio, photo, blog feed
-- Link your book to your author profile
-- Add editorial reviews (if any)
+1. **Verify listing**: Search Amazon for the book by title or ASIN/ISBN. Check "Look Inside" preview, category placement, and keyword discoverability. Verify the "Buy" button and Kindle Unlimited enrollment (if applicable).
 
-**Link Goodreads** (optional but recommended):
-- Claim your book on Goodreads.com
-- Import book details from Amazon
-- Add author profile and connect with readers
+2. **Author Central setup**: Go to https://authorcentral.amazon.com. Claim the author page, add photo and bio (from `kdp.author_bio` in config), link all books to the profile. Add editorial reviews if available.
 
-**A+ Content** (if eligible):
-- Available for books in KDP Select or via vendor account
-- Add rich media: images, comparison charts, author bio section
-- Increases conversion rate by showcasing content
+3. **Goodreads linking** (optional): Claim the book on Goodreads, import details from Amazon, connect author profile.
 
-**Marketing and updates**:
-- KDP Countdown Deals (temporary discounts for KDP Select books)
-- Free promotions (up to 5 days per 90-day KDP Select period)
-- Update manuscript: Re-upload revised manuscript anytime (takes 24-72 hours to propagate)
-- Update cover: Change cover anytime, no re-review required (unless substantial change)
+4. **A+ Content** (if eligible): Available for KDP Select books or via vendor accounts. Add rich media (images, comparison charts, expanded author bio) to the product page. Increases conversion rate.
+
+5. **Launch promotions** (KDP Select only):
+   - KDP Countdown Deals: temporary price reductions with a visible countdown timer
+   - Free Book Promotions: up to 5 free days per 90-day enrollment period
+   - Both drive downloads and improve ranking during launch window
+
+6. **Ongoing monitoring**: Check KDP sales dashboard for sales, royalties, page reads (KDP Select), and rankings. Monitor reviews. Update manuscript or cover anytime (updates propagate in 24-72 hours).
 
 ## Reference Files
 
-For complete KDP requirements, formatting guidelines, and troubleshooting:
-- **`${CLAUDE_PLUGIN_ROOT}/docs/kdp-reference.md`** — Full KDP formatting requirements, cover templates, metadata guidelines, submission checklist, and pricing calculator reference
+For complete KDP requirements, formatting guidelines, exemplar listings, and configuration:
+- **`${CLAUDE_PLUGIN_ROOT}/docs/kdp-reference.md`** -- Full KDP formatting requirements, cover templates, metadata guidelines, submission checklist, and pricing calculator reference
+- **`${CLAUDE_PLUGIN_ROOT}/docs/kdp-exemplars.md`** -- Blurb examples by genre, keyword strategies, category selection tactics, author bio conventions
+- **`${CLAUDE_PLUGIN_ROOT}/docs/user-config-template.md`** -- Template for `.claude/pub-pipeline.local.md` user config file
 
 ## Important Notes
 
-- **KDP is free**: No submission fees, no publishing fees. Amazon takes a percentage of royalties (30% or 65% depending on royalty plan).
-- **Royalties paid monthly**: ~60 days after month-end. Minimum threshold: $100 (direct deposit).
-- **Print-on-demand**: Paperbacks printed only when ordered. No inventory, no upfront costs.
-- **72-hour review**: Typical review time. Can be longer during holiday seasons.
-- **Updates propagate slowly**: Manuscript updates take 24-72 hours to appear on all Amazon sites (.com, .co.uk, .de, etc.).
-- **KDP Select exclusivity**: If enrolled, cannot sell eBook on other platforms (paperback can be distributed elsewhere).
-- **ISBN not required**: KDP provides free ASIN for eBooks, free ISBN for paperbacks. You can provide your own ISBN if desired (useful for distribution beyond Amazon).
-- **Content guidelines**: No plagiarism, no prohibited content (hate speech, pornography without appropriate categorization). Public domain works require verification.
+- This skill orchestrates the full KDP workflow. Run `/kdp-audit` or `/kdp-listing` independently if you only need a specific step without the full pipeline.
+- Pre-orders are optional but recommended for fiction launches where Day 1 ranking matters.
+- KDP Select is a 90-day exclusive commitment to Amazon. Decide carefully -- you cannot sell the eBook on other platforms during enrollment.
+- KDP is free to use. No submission fees, no publishing fees. Amazon takes a percentage via the royalty split (30% or 65% depending on tier).
+- Royalties are paid monthly, approximately 60 days after month-end. Minimum threshold: $100 (direct deposit).
+- Paperbacks are print-on-demand. No inventory, no upfront printing costs.
+- ISBN is not required. KDP provides a free ASIN for eBooks and offers a free ISBN for paperbacks. Providing your own ISBN is useful if you plan distribution beyond Amazon.
+- Manuscript updates post-publication take 24-72 hours to propagate across all Amazon sites.

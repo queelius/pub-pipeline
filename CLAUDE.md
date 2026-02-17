@@ -17,8 +17,8 @@ There is no build system, no test suite, no compiled code. The entire plugin is 
 
 ```
 .claude-plugin/plugin.json    # Plugin manifest (name, version, metadata)
-skills/                       # 8 skill files — the core logic
-commands/                     # 7 slash commands — thin wrappers that trigger skills
+skills/                       # 9 skill files — the core logic
+commands/                     # 8 slash commands — thin wrappers that trigger skills
 docs/                         # Reference docs and config template
 docs/plans/                   # Design and implementation plans (architectural decisions)
 ```
@@ -39,6 +39,7 @@ Each skill has a corresponding slash command. Commands are minimal — just fron
 | `commands/r-publish.md` | `skills/r-pub-pipeline/` | R |
 | `commands/pypi-publish.md` | `skills/pypi-publish/` | Python |
 | `commands/kdp-audit.md` | `skills/kdp-audit/` | KDP |
+| `commands/kdp-listing.md` | `skills/kdp-listing/` | KDP |
 | `commands/kdp-publish.md` | `skills/kdp-publish/` | KDP |
 
 The router skill (`skills/pub-pipeline/`) has no command — it triggers via natural language ("publish my package").
@@ -57,6 +58,7 @@ Skills reference detailed policy/requirements docs via `${CLAUDE_PLUGIN_ROOT}/do
 - `joss-exemplars.md` — Real JOSS paper examples (generalized, not package-specific)
 - `pypi-reference.md` — PyPI metadata requirements, trusted publishers
 - `kdp-reference.md` — KDP formatting, pricing, submission guide
+- `kdp-exemplars.md` — Fiction blurb examples, keyword strategies, category tactics
 
 ## Conventions
 

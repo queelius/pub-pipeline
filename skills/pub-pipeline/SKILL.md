@@ -42,7 +42,7 @@ Based on detection, invoke the appropriate ecosystem skill. If the project type 
 |-----------|--------|----------|
 | **R packages** | `cran-audit`, `joss-audit`, `joss-draft`, `r-pub-pipeline` | `/cran-audit`, `/joss-audit`, `/joss-draft`, `/r-publish` |
 | **Python packages** | `pypi-publish` | `/pypi-publish` |
-| **Books (Amazon KDP)** | `kdp-audit`, `kdp-publish` | `/kdp-audit`, `/kdp-publish` |
+| **Books (Amazon KDP)** | `kdp-audit`, `kdp-listing`, `kdp-publish` | `/kdp-audit`, `/kdp-listing`, `/kdp-publish` |
 
 ## Reference Files
 
